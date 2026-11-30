@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -39,10 +40,34 @@ public class TarefaService {
     }
 
     public boolean excluirTarefa(Long id) {
+        Tarefa tarefa = repository.buscarPorId(id);
+
+        if(tarefa == null){
+            return false;
+        }
+
+        if(tarefa.isConcluida()){
+            throw new IllegalArgumentException("Não pode excluir uma tarefa concluída");
+        }
+
         return repository.remover(id);
     }
 
     public List<Tarefa> listarTarefas() {
         return repository.listar();
+    }
+
+    public List<Tarefa> listarTarefasPendentes(){
+        List <Tarefa> tarefasPendentes = new ArrayList <>();
+
+        List <Tarefa> todasAsTarefas = repository.listar();
+
+        for (Tarefa tarefa : todasAsTarefas) {
+            if(!tarefa.isConcluida()){
+                tarefasPendentes.add(tarefa);
+            }
+        }
+
+        return tarefasPendentes;
     }
 }
